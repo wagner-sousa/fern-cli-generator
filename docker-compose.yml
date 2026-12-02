@@ -1,0 +1,57 @@
+services:
+  prepare:
+    image: python:3-slim
+    working_dir: ${PWD}
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ${PWD}:${PWD}
+    command: ["python3", "scripts/prepare.py"]
+
+  fern:
+    image: node:22-bookworm
+    working_dir: ${PWD}
+    entrypoint: ["npx", "--yes", "fern-api@${FERN_CLI_VERSION:-5.235.1}"]
+    command: ["check"]
+    environment:
+      TMPDIR: ${FERN_TMPDIR:-/tmp/opencode/fern-cli-generator-tmp}
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ${PWD}:${PWD}
+      - ${FERN_TMPDIR:-/tmp/opencode/fern-cli-generator-tmp}:${FERN_TMPDIR:-/tmp/opencode/fern-cli-generator-tmp}
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${DOCKER_BIN:-/usr/bin/docker}:/usr/bin/docker:ro
+      - fern-npm-cache:/root/.npm
+
+  fern-install:
+    profiles: ["generate"]
+    image: rust:1-bookworm
+    working_dir: ${PWD}
+    volumes:
+      - ${PWD}:${PWD}
+    command: ["sh", "-c", "tar --exclude=.git --exclude=.gitignore -C cli-stage -cf - . | tar -C . -xf - && rm -rf cli-stage"]
+
+  cli-build:
+    profiles: ["build"]
+    image: rust:1-bookworm
+    working_dir: ${PWD}
+    volumes:
+      - ${PWD}:${PWD}
+    command: ["cargo", "build", "--release", "--manifest-path", "Cargo.toml"]
+
+  cli:
+    profiles: ["run"]
+    image: rust:1-bookworm
+    working_dir: ${PWD}
+    entrypoint: ["./target/release/${CLI_NAME:-cli}"]
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ${PWD}:${PWD}
+
+volumes:
+  fern-npm-cache:

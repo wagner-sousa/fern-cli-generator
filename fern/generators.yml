@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://schema.buildwithfern.dev/generators-yml.json
+api:
+  specs:
+    - openapi: ../openapi.json
+      overlays: cli-overlay.yaml
+default-group: cli
+groups:
+  cli:
+    generators:
+      - name: fern-cli-generator
+        version: 0.66.2
+        output:
+          location: local-file-system
+          path: ../cli-stage
+        config:
+          binaryName: cli
+          displayName: CLI
+          customCommands: false

@@ -1,0 +1,8 @@
+.env
+.tmp/
+cli-stage/
+fern/.preview/
+/target/
+**/*.rs.bk
+.DS_Store
+*.swp

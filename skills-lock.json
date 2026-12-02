@@ -1,0 +1,15 @@
+{
+  "skills": {
+    "fern-cli-generator": {
+      "computedHash": "a94eb256615a0d6f4e4faee6b9315960175e2b1c558257dfaa888d213a8ee533",
+      "source": "./skills",
+      "sourceType": "local"
+    },
+    "openapi-cli-overlay": {
+      "computedHash": "ca2a492819a25bc99587a9663f3f0c4f741d4e5e8014b185bbe12ce78a96dd4d",
+      "source": "./skills",
+      "sourceType": "local"
+    }
+  },
+  "version": 2
+}
