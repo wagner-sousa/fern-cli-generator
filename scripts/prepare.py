@@ -128,6 +128,15 @@ def detect_auth(spec, prefix):
     return {"type": "none"}
 
 
+def credential_envs(auth, prefix):
+    if auth["type"] == "basic":
+        return auth["username_env"], auth["password_env"]
+    return (
+        env("LOGIN_USER_ENV", f"{prefix}_USERNAME"),
+        env("LOGIN_PASSWORD_ENV", f"{prefix}_PASSWORD"),
+    )
+
+
 def generator_auth(auth):
     if auth["type"] == "none":
         return None
@@ -225,7 +234,7 @@ def build_overlay(spec, auth):
     }
 
 
-def env_keys(auth):
+def env_keys(auth, prefix):
     keys = [
         "CLI_NAME",
         "DISPLAY_NAME",
@@ -234,6 +243,9 @@ def env_keys(auth):
         "CLI_GENERATOR_VERSION",
         "OPENAPI_PATH",
         "AUTH_MODE",
+        "TOKEN_ENV",
+        "LOGIN_USER_ENV",
+        "LOGIN_PASSWORD_ENV",
         "LOGIN_PATH",
         "LOGIN_METHOD",
         "LOGIN_COMMAND",
@@ -244,6 +256,8 @@ def env_keys(auth):
     ]
     if auth["type"] == "bearer":
         keys.append(auth["env"])
+        if env("LOGIN_PATH") or env("LOGIN_COMMAND"):
+            keys.extend(credential_envs(auth, prefix))
     if auth["type"] == "basic":
         keys.extend([auth["username_env"], auth["password_env"]])
     if auth["type"] == "api-key":
@@ -260,6 +274,7 @@ def main():
     display = env("DISPLAY_NAME") or info.get("title") or name
     prefix = prefix_for(name)
     auth = detect_auth(spec, prefix)
+    login_user_env, login_password_env = credential_envs(auth, prefix)
     openapi_ref = os.path.relpath(spec_path, FERN).replace(os.sep, "/")
 
     api = {"specs": [{"openapi": openapi_ref, "overlays": "cli-overlay.yaml"}]}
@@ -303,6 +318,9 @@ def main():
         "CLI_GENERATOR_VERSION": generator["version"],
         "OPENAPI_PATH": env("OPENAPI_PATH", "openapi.json"),
         "AUTH_MODE": env("AUTH_MODE", "auto"),
+        "TOKEN_ENV": auth.get("env", f"{prefix}_TOKEN"),
+        "LOGIN_USER_ENV": login_user_env,
+        "LOGIN_PASSWORD_ENV": login_password_env,
         "LOGIN_PATH": env("LOGIN_PATH"),
         "LOGIN_METHOD": env("LOGIN_METHOD", "post"),
         "LOGIN_COMMAND": env("LOGIN_COMMAND"),
@@ -311,10 +329,11 @@ def main():
         "LOGIN_EXTRA_ARGS": env("LOGIN_EXTRA_ARGS"),
         "TOKEN_JSON_PATH": env("TOKEN_JSON_PATH", "access_token"),
     }
-    for key in env_keys(auth):
+    keys = env_keys(auth, prefix)
+    for key in keys:
         values.setdefault(key, "")
 
-    env_lines = [f"{key}={values.get(key, '')}" for key in env_keys(auth)]
+    env_lines = [f"{key}={values.get(key, '')}" for key in keys]
     (ROOT / ".env.example").write_text("\n".join(env_lines) + "\n", encoding="utf-8")
 
     print(f"cli={name}")

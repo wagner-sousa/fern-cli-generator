@@ -1,15 +1,20 @@
 {
+  "version": 2,
   "skills": {
+    "cli-command-naming": {
+      "source": "/home/desenvolvimento/Documentos/fern-cli-generator/skills",
+      "sourceType": "local",
+      "computedHash": "a17a4b9531da098da93595ce05d3bec50c5583a7786fa3664587073194c2c442"
+    },
     "fern-cli-generator": {
-      "computedHash": "a94eb256615a0d6f4e4faee6b9315960175e2b1c558257dfaa888d213a8ee533",
-      "source": "./skills",
-      "sourceType": "local"
+      "source": "/home/desenvolvimento/Documentos/fern-cli-generator/skills",
+      "sourceType": "local",
+      "computedHash": "cb1f0562442d61ae364825fe86858c16cc77dc01f793f7d7fc6799bc91638d9c"
     },
     "openapi-cli-overlay": {
-      "computedHash": "ca2a492819a25bc99587a9663f3f0c4f741d4e5e8014b185bbe12ce78a96dd4d",
-      "source": "./skills",
-      "sourceType": "local"
+      "source": "/home/desenvolvimento/Documentos/fern-cli-generator/skills",
+      "sourceType": "local",
+      "computedHash": "356ad411c796b879a1342a15b657c1bf7b075e631109ef470baccb46bf8de517"
     }
-  },
-  "version": 2
+  }
 }

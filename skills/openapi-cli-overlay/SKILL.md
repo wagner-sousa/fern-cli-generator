@@ -31,6 +31,8 @@ Produces: `cli plants list`.
 
 If no extension exists, Fern derives names from `operationId` or tags/path. Missing `operationId` is not fatal.
 
+For normalized command names, use the `cli-command-naming` skill. Prefer kebab-case names without `{}`: `pedido get-pedido-{numero}` → `pedido get-pedido-numero`. Do not change wire paths or flags to satisfy naming.
+
 ## Login command
 
 ```yaml
@@ -43,6 +45,14 @@ If no extension exists, Fern derives names from `operationId` or tags/path. Miss
 ```
 
 Do not use `auth` as group name; Fern already has a built-in `auth` command group.
+
+For header-based custom login returning JWT, keep `security: []` on the login operation and use the Compose wrapper. Fern `get-token` config-only does not support this shape:
+
+- `endpoint: login.token` → `Cannot resolve endpoint`.
+- `endpoint: POST /login` with `type: api-key` → generator failure.
+- OAuth client-credentials with `$request.username`/`$request.password` → invalid `client-id`/`client-secret` type; header credentials are not mapped.
+
+Do not patch generated Rust to work around this.
 
 ## Cleanup
 
@@ -89,6 +99,8 @@ Use parentheses around JSONPath filters.
 
 Credentials belong in env vars, not in the spec. In `generators.yml`, use `auth-schemes` with `env` names derived from `CLI_NAME`.
 
+Never edit generated Rust to change auth behavior. Use the spec overlay, `scripts/prepare.py`, env vars, and the Compose wrapper.
+
 ## Checks
 
 ```bash
@@ -97,3 +109,9 @@ docker compose run --rm fern generate --group cli --local --preview --force
 ```
 
 Inspect the preview before regenerating the root CLI.
+
+## References
+
+- https://buildwithfern.com/learn/api-definitions/openapi/authentication.md
+- https://buildwithfern.com/learn/sdks/legacy/reference/generators-yml.md
+- https://schema.buildwithfern.dev/generators-yml.json

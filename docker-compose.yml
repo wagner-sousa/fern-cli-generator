@@ -46,7 +46,28 @@ services:
     profiles: ["run"]
     image: rust:1-bookworm
     working_dir: ${PWD}
-    entrypoint: ["./target/release/${CLI_NAME:-cli}"]
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        set -eu
+        cli="$$(pwd)/target/release/$${CLI_NAME:-cli}"
+        if [ -n "$${LOGIN_COMMAND:-}" ]; then
+          token_env="$${TOKEN_ENV:-}"
+          if [ -n "$$token_env" ] && [ -z "$$(printenv "$$token_env" 2>/dev/null || true)" ]; then
+            user_env="$${LOGIN_USER_ENV:-}"
+            pass_env="$${LOGIN_PASSWORD_ENV:-}"
+            if [ -z "$$user_env" ] || [ -z "$$pass_env" ]; then
+              printf '%s\n' 'LOGIN_USER_ENV/LOGIN_PASSWORD_ENV not set' >&2
+              exit 2
+            fi
+            login_json="$$("$$cli" $$LOGIN_COMMAND $${LOGIN_USER_FLAG:-} "$$(printenv "$$user_env")" $${LOGIN_PASSWORD_FLAG:-} "$$(printenv "$$pass_env")" $${LOGIN_EXTRA_ARGS:-} --format json)"
+            token="$$(printf '%s' "$$login_json" | python3 -c 'import json,os,sys; v=json.load(sys.stdin); [v:=v[k] for k in os.environ.get("TOKEN_JSON_PATH","access_token").split(".")]; print(v)')"
+            export "$$token_env=$$token"
+          fi
+        fi
+        exec "$$cli" "$$@"
+      - cli
     env_file:
       - path: .env
         required: false

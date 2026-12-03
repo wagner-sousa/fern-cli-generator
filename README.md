@@ -2,7 +2,9 @@
 
 Template para gerar uma CLI Fern na raiz do projeto a partir de um `openapi.json`.
 
-Atenção: `README.md` é substituído pelo README gerado na primeira geração. Instruções do template ficam em `AGENTS.md` e nas skills locais.
+Atenção: `README.md` é substituído pelo README gerado na primeira geração. `AGENTS.md` é a fonte canônica; instruções e regras ficam também nas skills locais.
+
+Regra absoluta: nunca editar código Rust gerado (`src/`, `cli/`, `Cargo.toml`, `Cargo.lock`, `dist-workspace.toml`, `target/`, `reference.md`). Customizações vão em `openapi.json`, `fern/cli-overlay.yaml`, `scripts/prepare.py`, `.env` ou `docker-compose.yml`.
 
 ## Requisitos
 
@@ -46,6 +48,9 @@ FERN_CLI_VERSION=5.235.1
 CLI_GENERATOR_VERSION=0.66.2
 OPENAPI_PATH=openapi.json
 AUTH_MODE=auto
+TOKEN_ENV=
+LOGIN_USER_ENV=
+LOGIN_PASSWORD_ENV=
 ```
 
 `AUTH_MODE` aceita:
@@ -97,6 +102,9 @@ Login custom com JWT Bearer:
 
 ```dotenv
 AUTH_MODE=bearer
+TOKEN_ENV=EXAMPLE_API_TOKEN
+LOGIN_USER_ENV=EXAMPLE_API_USERNAME
+LOGIN_PASSWORD_ENV=EXAMPLE_API_PASSWORD
 LOGIN_PATH=/login
 LOGIN_METHOD=post
 LOGIN_COMMAND=login token
@@ -104,6 +112,8 @@ LOGIN_USER_FLAG=--username
 LOGIN_PASSWORD_FLAG=--password
 TOKEN_JSON_PATH=access_token
 ```
+
+O serviço `cli` faz login automaticamente quando a env do token está vazia. As env vars `*_ENV` acima contêm nomes de variáveis, não valores.
 
 ## Uso
 
@@ -154,6 +164,8 @@ docker compose --profile build run --rm cli-build
 ```
 
 Ajustes de comandos, tags e auth devem ir em `openapi.json` ou `fern/cli-overlay.yaml`.
+
+Normalização de nomes de comandos: use a skill `cli-command-naming`. Ela define nomes kebab-case sem `{}`, por exemplo `pedido get-pedido-{numero}` → `pedido get-pedido-numero`, sem alterar rota ou flags.
 
 ## Skills
 
